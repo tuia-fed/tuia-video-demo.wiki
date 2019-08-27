@@ -1,7 +1,7 @@
 Android对接领奖：
 
-## 依赖引入
-### 一.项目的build.gradle文件中添加
+##  一 依赖引入
+###1.项目的build.gradle文件中添加
 
      buildscript {
         repositories {
@@ -24,7 +24,7 @@ Android对接领奖：
              }
       }
 
-### 二.app下的build.gradle添加：(最小支持minSdkVersion 15)
+### 2.app下的build.gradle添加：(最小支持minSdkVersion 15)
 
     dependencies {
         implementation ('com.tm:tm:1.0.0.0'){
