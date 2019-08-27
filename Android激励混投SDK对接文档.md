@@ -97,4 +97,4 @@ Android对接领奖：
       -keep class com.qs.magic.sdk.**{ *;}     
 # 五.对接问题
 
-    咨询对应开发或者直接git提交问题
+      咨询对应开发或者直接git提交问题
