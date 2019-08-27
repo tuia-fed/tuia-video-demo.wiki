@@ -93,8 +93,10 @@ Android对接领奖：
                  }
           }
 # 四.混淆
+如果您需要使用proguard混淆代码，需确保不要混淆SDK的代码。 请在proguard.cfg文件(或其他混淆文件)尾部添加如下配置:
 
       -keep class com.qs.magic.sdk.**{ *;}     
+
 # 五.对接问题
 
       咨询对应开发或者直接git提交问题
