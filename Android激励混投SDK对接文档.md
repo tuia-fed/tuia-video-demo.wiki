@@ -1,4 +1,3 @@
-Android对接领奖：
 # 接入指南
 
 #### 一.依赖引入
@@ -29,7 +28,7 @@ Android对接领奖：
 app下的build.gradle添加：(最小支持minSdkVersion 15)
 ```
     dependencies {
-        implementation ('com.tuia:tm:1.0.0.2'){
+        implementation ('com.tuia:tm:1.0.0.0'){
                 transitive = true
         }
     }
@@ -41,9 +40,9 @@ app下的build.gradle添加：(最小支持minSdkVersion 15)
 #### 三.使用
 1.创建MagicVideoView对象
 ```
-MagicVideoView magicVideoView = new MagicVideoView(getApplication(),"userId","appId","appkey","slotId");
+MagicVideoView magicVideoView = new MagicVideoView(getApplication(),"userId","appId","appkey","slotId","deviceId");
 ```
-参考demo中的MainActivity使用,替换对应申请的appId,appKey,slotId,userId，对应字段释义如下，字段均必填
+参考demo中的MainActivity使用,替换对应申请的appId,appKey,slotId,userId，对应字段释义如下，字段均必填 
 
 | 名称 | 类型 | 备注 |
 | :---------------------: | :---------------------: | :----------------------: |
@@ -51,6 +50,7 @@ MagicVideoView magicVideoView = new MagicVideoView(getApplication(),"userId","ap
 | appKey | String | 媒体公钥，通过TUIA媒体平台注册获得 |
 | slotId | Long | 广告位ID，通过TUIA媒体平台注册获得 |
 | userId | String | 媒体的用户ID，用于发送对应的奖励 |
+| deviceId | String | 媒体的用户deviceId，用于用户唯一性确认 |
 
 2.初始化，设置媒体监听
 ```
@@ -130,4 +130,7 @@ MagicVideoView magicVideoView = new MagicVideoView(getApplication(),"userId","ap
 #### 六.对接问题
 
   咨询对应开发或者直接git提交问题
+
+
+
 
