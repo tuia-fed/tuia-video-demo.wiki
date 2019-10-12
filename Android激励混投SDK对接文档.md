@@ -1,9 +1,9 @@
 # 接入指南
 
 #### 一.依赖引入
-方式一.Gradle依赖
+方式一.Gradle依赖（推荐）
 ```
-   1.目的build.gradle文件中添加
+   1.在build.gradle文件中添加
 
    buildscript {
         repositories {
@@ -26,68 +26,61 @@
         }
     }
 
-  2.app下的build.gradle添加：(最小支持minSdkVersion 15)
+  2.app下的build.gradle添加：(本SDK最低可运行于API Level 15，最高支持API Level 28)
 
   dependencies {
-        implementation ('com.tuia:tm:1.0.0.0-release'){
+        implementation ('com.tuia:tm:1.2.2.7-release'){
                 transitive = true
         }
    }
 ```
-方式二.maven依赖
-```
 
-  <dependency>
-      <groupId>com.tuia</groupId>
-      <artifactId>tm</artifactId>
-      <version>1.0.0.1-release</version>
-      <type>pom</type>
-  </dependency>
-    
-```
 #### 二.权限(sdk内部已经处理相关权限问题，如果遇到冲突咨询对应开发即可)
 ```
-
   <uses-permission android:name="android.permission.INTERNET"/>
-
 ```
 #### 三.使用
-1.创建MagicVideoView对象
+1.初始化(在Application初始onCreate方法中调用,必须初始化不然会导致奔溃)
+
+```
+   MagicSDK.init(Application);
+
 ```
 
-  MagicVideoView magicVideoView =new MagicVideoView(MagicApp.getApp(),
-                "userId","appId","appkey","slotId",
-                ”deviceId“,new MagicVideoListener() {
-
-            @Override
-            public void onMagicRequestAd() {
-                Log.d("onMagicRequest","onMagicRequestRewardVideo");
-            }
-
-            @Override
-            public void onMagicAdSuccessed() {
-                Log.d("onMagicRequest","onMagicAdSuccessed");
-            }
-
-            @Override
-            public void onMagicAdEmpty() {
-                Log.d("onMagicRequest","onMagicAdEmpty");
-            }
-
-            @Override
-            public void onMagicAdFailed(Response<String> response) {
-                Log.d("onMagicRequest","onMagicAdFailed"+response.body());
-            }
-
-            @Override
-            public void onMagicRewarded(String msg) {
-                Log.d("onMagicRequest","onMagicReward"+msg);
-                ToastUtils.showShort(msg);
-            }
-        });
-	
+2.创建MagicVideoView对象
 ```
-参考demo中的MainActivity使用,替换对应申请的appId,appKey,slotId,userId，对应字段释义如下，字段均必填 
+   private MagicVideoView magicVideoView;
+   
+   if(magicVideoView == null){
+               magicVideoView =new MagicVideoView(MagicApp.getApp(),
+                   "userId","appId","appkey","slotId",
+                   ”deviceId“,new MagicVideoListener() {
+               @Override
+               public void onMagicRequestAd() {
+                   Log.d("onMagicRequest","onMagicRequestRewardVideo");
+               }
+               @Override
+               public void onMagicAdSuccessed() {
+                   Log.d("onMagicRequest","onMagicAdSuccessed");
+               }
+               @Override
+               public void onMagicAdEmpty() {
+                   Log.d("onMagicRequest","onMagicAdEmpty");
+               }
+               @Override
+               public void onMagicAdFailed(Response<String> response) {
+                   Log.d("onMagicRequest","onMagicAdFailed"+response.body());
+               }
+               @Override
+               public void onMagicRewarded(String msg) {
+                   Log.d("onMagicRequest","onMagicReward"+msg);
+                   ToastUtils.showShort(msg);
+               }
+           });
+   }
+
+```
+参考demo中的MainActivity使用,替换对应申请的appId,appKey,slotId,userId，对应字段释义如下，字段均必填
 
 | 名称 | 类型 | 备注 |
 | :---------------------: | :---------------------: | :----------------------: |
@@ -98,34 +91,43 @@
 | deviceId | String | 媒体的用户deviceId，用于用户唯一性确认 |
 | MagicVideoListener |  | 广告回调监听 |
 
-2.初始化(在Application初始onCreate方法中调用)
-```
 
-   MagicSDK.init(Application);
-       
-```
 3.请求广告,加载广告(方式一和方式二任选一种)
 ```
-
    方式一.缓存模式（先缓存,在需要的时候调用广告加载）
   	1.请求广告
-	
-   		magicVideoView.loadAd();
-		
-        2.加载广告
-	
-   		if (magicVideoView.checkLocalData()){
-       			magicVideoView.openNewVideoTask(MainActivity.this,false);
-   		}else {
-       			magicVideoView.openNewVideoTask(MainActivity.this,true);
+        if(magicVideoView != null){
+   		    magicVideoView.loadAd();
    		}
-   
+
+        2.加载广告
+
+        if(magicVideoView != null){
+   		    if (magicVideoView.checkLocalData()){
+       			    magicVideoView.openNewVideoTask(MainActivity.this,false);
+   		    }else {
+       			    magicVideoView.openNewVideoTask(MainActivity.this,true);
+   		    }
+   		}
+
    方式二.在线模式(直接请求,加载广告)
-   
-   		magicVideoView.openNewVideoTask(MainActivity.this,true);
-       
+        if(magicVideoView != null){
+   		    magicVideoView.openNewVideoTask(MainActivity.this,true);
+   		}
+
 ```
-3.返回奖励信息   在onMagicRewarded方法中会返回上报的奖励信息，JSON字符串如下
+4.在合适时机销毁广告控件MagicVideoView,避免内存泄漏等
+```
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (magicVideoView!=null){
+           magicVideoView.destory();
+        }
+    }
+
+```
+5.返回奖励信息   在onMagicRewarded方法中会返回上报的奖励信息，JSON字符串如下
 ```
 {
 	"finishType" : 1,
@@ -138,7 +140,7 @@
 	"score" : null,
 	"reason" : "-1",
 	"url" : null
-} 
+}
 ```
 | 名称 | 类型 | 备注 |
 | :---------------------: | :---------------------: | :----------------------: |
@@ -150,18 +152,7 @@
 | sign | String | 签名 |
 | score | Number | 如果是数值类型的奖励，则同时请求充值对应的数值 score，比如积分、金币、倍数 |
 
- 4.在activity的onDestroy中处理
-```
 
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        if (magicVideoView!=null){
-           magicVideoView.destory();
-        }
-    }
-    
-```    
 
 #### 四.发放奖励流程
 ![Alt text](http://yun.tuisnake.com/docking_ducument/%E4%B8%8A%E6%8A%A5%E6%B5%81%E7%A8%8B.png)
@@ -171,16 +162,18 @@
 #### 五.混淆
 
 ``` 
+-dontwarn com.qs.magic.sdk.**
+-keep class com.qs.magic.sdk.**{ *;}
+```
 
-  -dontwarn com.qs.magic.sdk.**
-  -keep class com.qs.magic.sdk.**{ *;}
-
-``` 
-
-#### 六.对接问题
-
-  咨询对应开发或者直接git提交问题
-
+#### 六.验收
+```
+自测环节：
+    激励视频类广告加载正常（视频类广告正常播放，倒计时正常开始） - 下载类广告可以下载安装（重要） - 倒计时结束或者视屏播放完成时能正常退出并回调奖励信息
+    激励互动类广告加载正常（互动活动能正常参与，正常出券） - 下载类广告可以下载安装（重要） - 抽到奖励券时能正常退出并回调奖励信息
+验收环节：
+    提供测试包给我们测试验收，验收进度问题反馈，上线
+```
 
 
 
